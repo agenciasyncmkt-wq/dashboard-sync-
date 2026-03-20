@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sync Marketing - Dashboard de Prospecção</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background-color: #F5F1ED;
+            color: #333;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-bottom: 1px solid #EAE4DA;
+            padding: 32px 0;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #8B7355;
+            font-weight: 300;
+        }
+
+        .header h1 strong {
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #A0826D;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #8B7355;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #A0826D;
+            border: 2px solid #A0826D;
+        }
+
+        .btn-secondary:hover {
+            background: #F5F1ED;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            border-left: 4px solid #A0826D;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            color: #8B7355;
+            font-weight: 300;
+        }
+
+        /* View Mode Toggle */
+        .view-toggle {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .view-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            background: white;
+            color: #666;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .view-btn.active {
+            background: #A0826D;
+            color: white;
+        }
+
+        /* Filters */
+        .filters {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #666;
+            margin-right: 8px;
+        }
+
+        .filter-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 20px;
+            background: #f0f0f0;
+            color: #666;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #A0826D;
+            color: white;
+        }
+
+        /* Funnel View */
+        .funnel-container {
+            background: white;
+            padding: 32px;
+            border-radius: 8px;
+            margin-bottom: 32px;
+            display: none;
+        }
+
+        .funnel-container.active {
+            display: block;
+        }
+
+        .funnel-title {
+            font-size: 18px;
+            font-weight: 500;
+            color: #8B7355;
+            margin-bottom: 24px;
+        }
+
+        .funnel-item {
+            margin-bottom: 24px;
+        }
+
+        .funnel-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .funnel-status {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .funnel-count {
+            font-size: 14px;
+            font-weight: 600;
+            color: #A0826D;
+        }
+
+        .funnel-bar {
+            width: 100%;
+            height: 32px;
+            background: #f0f0f0;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .funnel-progress {
+            height: 100%;
+            background: #A0826D;
+            border-radius: 16px;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        /* Table */
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            display: block;
+        }
+
+        .table-container.hidden {
+            display: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            background: #EAE4DA;
+        }
+
+        th {
+            padding: 16px 24px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        td {
+            padding: 16px 24px;
+            border-bottom: 1px solid #EAE4DA;
+            font-size: 13px;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #fafafa;
+        }
+
+        tbody tr:hover {
+            background: #f5f1ed;
+        }
+
+        .name-cell {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .email-cell {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid;
+        }
+
+        .status-novo {
+            background: #dbeafe;
+            color: #1e40af;
+            border-color: #bfdbfe;
+        }
+
+        .status-contato {
+            background: #f3e8ff;
+            color: #7e22ce;
+            border-color: #e9d5ff;
+        }
+
+        .status-conversa {
+            background: #fef3c7;
+            color: #b45309;
+            border-color: #fde68a;
+        }
+
+        .status-proposta {
+            background: #ffe4e6;
+            color: #be185d;
+            border-color: #fbcfe8;
+        }
+
+        .status-fechado {
+            background: #dcfce7;
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+
+        .status-perdido {
+            background: #f3f4f6;
+            color: #374151;
+            border-color: #e5e7eb;
+        }
+
+        /* Tags */
+        .tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #EAE4DA;
+            color: #8B7355;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* Actions */
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 8px;
+            background: none;
+            border: none;
+            color: #ccc;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .action-btn:hover {
+            color: #A0826D;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-buttons {
+                width: 100%;
+                margin-top: 16px;
+            }
+
+            .btn {
+                flex: 1;
+                justify-content: center;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 12px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h1>Sync <strong>Marketing</strong></h1>
+                <p>Dashboard de Prospecção de Leads</p>
+            </div>
+            <div class="header-buttons">
+                <button class="btn btn-secondary" onclick="exportToExcel()">
+                    📥 Exportar Excel
+                </button>
+                <button class="btn btn-primary" onclick="addNewLead()">
+                    ➕ Novo Lead
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">Total de Leads</div>
+                <div class="stat-value" id="totalLeads">3</div>
+            </div>
+            <div class="stat-card" style="border-left-color: #E8B4A1;">
+                <div class="stat-label">Em Negociação</div>
+                <div class="stat-value" id="inNegotiation">2</div>
+            </div>
+            <div class="stat-card" style="border-left-color: #D4A89A;">
+                <div class="stat-label">Leads Quentes</div>
+                <div class="stat-value" id="hotLeads">1</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Fechados no Mês</div>
+                <div class="stat-value" id="closedMonth">0</div>
+            </div>
+        </div>
+
+        <!-- View Toggle -->
+        <div class="view-toggle">
+            <button class="view-btn active" onclick="switchView('table')">📊 Tabela</button>
+            <button class="view-btn" onclick="switchView('funnel')">📈 Funil</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters" id="filtersContainer">
+            <!-- Preenchido via JavaScript -->
+        </div>
+
+        <!-- Funnel View -->
+        <div class="funnel-container" id="funnelView">
+            <div class="funnel-title">Pipeline de Vendas</div>
+            <div class="funnel-item">
+                <div class="funnel-header">
+                    <span class="funnel-status">Novo</span>
+                    <span class="funnel-count">1 leads</span>
+                </div>
+                <div class="funnel-bar">
+                    <div class="funnel-progress" style="width: 33.33%;">1</div>
+                </div>
+            </div>
+            <div class="funnel-item">
+                <div class="funnel-header">
+                    <span class="funnel-status">Contato feito</span>
+                    <span class="funnel-count">0 leads</span>
+                </div>
+                <div class="funnel-bar">
+                    <div class="funnel-progress" style="width: 0%;"></div>
+                </div>
+            </div>
+            <div class="funnel-item">
+                <div class="funnel-header">
+                    <span class="funnel-status">Em conversa</span>
+                    <span class="funnel-count">1 leads</span>
+                </div>
+                <div class="funnel-bar">
+                    <div class="funnel-progress" style="width: 33.33%;">1</div>
+                </div>
+            </div>
+            <div class="funnel-item">
+                <div class="funnel-header">
+                    <span class="funnel-status">Proposta enviada</span>
+                    <span class="funnel-count">1 leads</span>
+                </div>
+                <div class="funnel-bar">
+                    <div class="funnel-progress" style="width: 33.33%;">1</div>
+                </div>
+            </div>
+            <div class="funnel-item">
+                <div class="funnel-header">
+                    <span class="funnel-status">Fechado</span>
+                    <span class="funnel-count">0 leads</span>
+                </div>
+                <div class="funnel-bar">
+                    <div class="funnel-progress" style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table View -->
+        <div class="table-container" id="tableView">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Negócio</th>
+                        <th>Nicho</th>
+                        <th>Origem</th>
+                        <th>Status</th>
+                        <th>Responsável</th>
+                        <th>Próx. Ação</th>
+                        <th>Tags</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="leadsTable">
+                    <!-- Preenchido via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Dados dos leads (vazio para começar)
+        let leads = [];
+        let currentFilter = 'Todos';
+        let editingId = null;
+
+        // Função para renderizar tabela
+        function renderTable() {
+            const filtered = currentFilter === 'Todos' 
+                ? leads 
+                : leads.filter(lead => lead.status === currentFilter);
+            
+            const tbody = document.getElementById('leadsTable');
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 40px; color: #999;">Nenhum lead encontrado. Clique em "➕ Novo Lead" para adicionar.</td></tr>';
+                updateStats();
+                return;
+            }
+
+            filtered.forEach((lead, idx) => {
+                const row = document.createElement('tr');
+                const statusClass = `status-${lead.status.toLowerCase().replace(/\s+/g, '')}`;
+                
+                row.innerHTML = `
+                    <td>
+                        <div class="name-cell">${lead.name}</div>
+                        <div class="email-cell">${lead.email}</div>
+                    </td>
+                    <td>${lead.business}</td>
+                    <td>${lead.niche}</td>
+                    <td>${lead.origin}</td>
+                    <td><span class="status-badge ${statusClass}">${lead.status}</span></td>
+                    <td>${lead.responsible}</td>
+                    <td>${lead.nextAction}</td>
+                    <td>
+                        <div class="tags">
+                            ${lead.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <button class="action-btn" onclick="editLead(${lead.id})" title="Editar">✏️</button>
+                            <button class="action-btn" onclick="deleteLead(${lead.id})" title="Deletar" style="color: #ff6b6b;">🗑️</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            updateStats();
+        }
+
+        // Função para atualizar stats
+        function updateStats() {
+            const total = leads.length;
+            const inNegotiation = leads.filter(l => ['Em conversa', 'Proposta enviada'].includes(l.status)).length;
+            const hotLeads = leads.filter(l => l.status === 'Proposta enviada').length;
+            const closed = leads.filter(l => l.status === 'Fechado').length;
+
+            document.getElementById('totalLeads').textContent = total;
+            document.getElementById('inNegotiation').textContent = inNegotiation;
+            document.getElementById('hotLeads').textContent = hotLeads;
+            document.getElementById('closedMonth').textContent = closed;
+
+            updateFilters();
+        }
+
+        // Função para atualizar contadores dos filtros
+        function updateFilters() {
+            const statuses = ['Novo', 'Contato feito', 'Em conversa', 'Proposta enviada', 'Fechado', 'Perdido'];
+            const filterContainer = document.getElementById('filtersContainer');
+            
+            filterContainer.innerHTML = '<span class="filter-label">Filtrar por:</span>';
+            
+            const totalCount = leads.length;
+            const allBtn = document.createElement('button');
+            allBtn.className = 'filter-btn active';
+            allBtn.textContent = `Todos (${totalCount})`;
+            allBtn.onclick = (e) => {
+                currentFilter = 'Todos';
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                allBtn.classList.add('active');
+                renderTable();
+            };
+            filterContainer.appendChild(allBtn);
+
+            statuses.forEach(status => {
+                const count = leads.filter(l => l.status === status).length;
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn';
+                btn.textContent = `${status} (${count})`;
+                btn.onclick = (e) => {
+                    currentFilter = status;
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    renderTable();
+                };
+                filterContainer.appendChild(btn);
+            });
+        }
+
+        // Função para adicionar novo lead
+        function addNewLead() {
+            const name = prompt('Nome completo:');
+            if (!name) return;
+
+            const email = prompt('Email:');
+            const whatsapp = prompt('WhatsApp:');
+            const business = prompt('Nome do negócio:');
+            const profile = prompt('Perfil (@instagram):');
+            const niche = prompt('Nicho (moda, beleza, fitness, etc):');
+            const origin = prompt('Origem do lead (Instagram, TikTok, Indicação, etc):');
+            const responsible = prompt('Responsável pelo atendimento:');
+            const nextAction = prompt('Próxima ação:');
+
+            const newLead = {
+                id: Date.now(),
+                name,
+                email: email || '',
+                whatsapp: whatsapp || '',
+                business: business || '',
+                profile: profile || '',
+                niche: niche || '',
+                origin: origin || '',
+                status: 'Novo',
+                firstContact: new Date().toISOString().split('T')[0],
+                lastContact: new Date().toISOString().split('T')[0],
+                responsible: responsible || '',
+                tags: [],
+                notes: '',
+                nextAction: nextAction || ''
+            };
+
+            leads.push(newLead);
+            renderTable();
+        }
+
+        // Função para editar lead
+        function editLead(id) {
+            const lead = leads.find(l => l.id === id);
+            if (!lead) return;
+
+            const name = prompt('Nome completo:', lead.name);
+            if (name === null) return;
+
+            lead.name = name;
+            lead.email = prompt('Email:', lead.email) || lead.email;
+            lead.whatsapp = prompt('WhatsApp:', lead.whatsapp) || lead.whatsapp;
+            lead.business = prompt('Nome do negócio:', lead.business) || lead.business;
+            lead.profile = prompt('Perfil (@instagram):', lead.profile) || lead.profile;
+            lead.niche = prompt('Nicho:', lead.niche) || lead.niche;
+            lead.origin = prompt('Origem do lead:', lead.origin) || lead.origin;
+            lead.responsible = prompt('Responsável:', lead.responsible) || lead.responsible;
+            lead.nextAction = prompt('Próxima ação:', lead.nextAction) || lead.nextAction;
+
+            const statusOptions = ['Novo', 'Contato feito', 'Em conversa', 'Proposta enviada', 'Fechado', 'Perdido'];
+            const statusIndex = statusOptions.indexOf(lead.status);
+            const statusStr = prompt(`Status (${statusOptions.join(' / ')}):\n(Atual: ${lead.status})`, lead.status);
+            if (statusStr && statusOptions.includes(statusStr)) {
+                lead.status = statusStr;
+            }
+
+            const tagsStr = prompt('Tags (separadas por vírgula):', lead.tags.join(', '));
+            if (tagsStr !== null) {
+                lead.tags = tagsStr.split(',').map(t => t.trim()).filter(t => t);
+            }
+
+            lead.notes = prompt('Observações:', lead.notes) || lead.notes;
+            lead.lastContact = new Date().toISOString().split('T')[0];
+
+            renderTable();
+        }
+
+        // Função para deletar lead
+        function deleteLead(id) {
+            if (confirm('Tem certeza que deseja deletar este lead?')) {
+                leads = leads.filter(l => l.id !== id);
+                renderTable();
+            }
+        }
+
+        // Função para alternar visualização
+        function switchView(view) {
+            const tableView = document.getElementById('tableView');
+            const funnelView = document.getElementById('funnelView');
+            const buttons = document.querySelectorAll('.view-btn');
+
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (view === 'table') {
+                tableView.classList.remove('hidden');
+                funnelView.classList.remove('active');
+            } else {
+                tableView.classList.add('hidden');
+                funnelView.classList.add('active');
+            }
+        }
+
+        // Função para filtrar por status
+        function filterByStatus(status) {
+            currentFilter = status;
+            
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            renderTable();
+        }
+
+        // Função para exportar Excel
+        function exportToExcel() {
+            const filtered = currentFilter === 'Todos' 
+                ? leads 
+                : leads.filter(lead => lead.status === currentFilter);
+            
+            const dataToExport = filtered.map(lead => ({
+                'Nome Completo': lead.name,
+                'Email': lead.email,
+                'WhatsApp': lead.whatsapp,
+                'Nome do Negócio': lead.business,
+                'Perfil do Negócio': lead.profile,
+                'Nicho': lead.niche,
+                'Origem do Lead': lead.origin,
+                'Status': lead.status,
+                'Data do Primeiro Contato': lead.firstContact,
+                'Último Contato': lead.lastContact,
+                'Responsável': lead.responsible,
+                'Próxima Ação': lead.nextAction,
+                'Tags': lead.tags.join(', '),
+                'Observações': lead.notes
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Leads');
+
+            worksheet['!cols'] = [
+                { wch: 18 },
+                { wch: 25 },
+                { wch: 15 },
+                { wch: 18 },
+                { wch: 20 },
+                { wch: 12 },
+                { wch: 15 },
+                { wch: 18 },
+                { wch: 18 },
+                { wch: 18 },
+                { wch: 15 },
+                { wch: 20 },
+                { wch: 25 },
+                { wch: 35 }
+            ];
+
+            const timestamp = new Date().toLocaleDateString('pt-BR').replace(/\//g, '-');
+            XLSX.writeFile(workbook, `Sync_Marketing_Leads_${timestamp}.xlsx`);
+        }
+
+        // Inicializar
+        updateFilters();
+        renderTable();
+    </script>
+</body>
+</html>
